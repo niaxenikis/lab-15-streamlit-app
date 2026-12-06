@@ -75,3 +75,25 @@ def test_unknown_request_number(tmp_path):
     db_file = make_db(tmp_path)
     assert database.approve_request(db_file, 99) == "There is no request 99."
     assert database.reject_request(db_file, 99) == "There is no request 99."
+
+
+def test_bookings_by_status_counts_bookings(tmp_path):
+    db_file = make_db(tmp_path)
+    report = database.bookings_by_status(db_file)
+    assert report == [
+        {"status": "booked", "bookings": 5},
+        {"status": "cancelled", "bookings": 1},
+    ]
+
+
+def test_set_spots_left(tmp_path):
+    db_file = make_db(tmp_path)
+    database.set_spots_left(db_file, "C23", 4)
+    assert database.find_class(db_file, "C23")["spots_left"] == 4
+
+
+def test_set_spots_left_leaves_other_classes_alone(tmp_path):
+    db_file = make_db(tmp_path)
+    database.set_spots_left(db_file, "C23", 4)
+    assert database.find_class(db_file, "C22")["spots_left"] == 2
+    assert database.find_class(db_file, "C24")["spots_left"] == 4
